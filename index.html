@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitAI - Smart Fitness Tracker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00d4ff;
+            --secondary: #ff006e;
+            --accent: #8338ec;
+            --dark-bg: #0a0e27;
+            --darker-bg: #05070f;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #ffffff;
+            --text-secondary: #a0aec0;
+            --success: #00ff88;
+            --warning: #ffaa00;
+            --danger: #ff4444;
+            --transition: all 0.3s cubic-bezier(0.23, 1, 0.320, 1);
+        }
+
+        body.light-mode {
+            --primary: #0066cc;
+            --secondary: #ff1493;
+            --accent: #6c5ce7;
+            --dark-bg: #f7f9fc;
+            --darker-bg: #f0f2f5;
+            --card-bg: rgba(100, 100, 100, 0.05);
+            --card-border: rgba(100, 100, 100, 0.1);
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --success: #00aa00;
+            --warning: #ff8800;
+            --danger: #cc0000;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--darker-bg) 0%, var(--dark-bg) 100%);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            background-attachment: fixed;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary);
+        }
+
+        /* Container */
+        .container {
+            display: flex;
+            min-height: 100vh;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 30px 20px;
+            position: fixed;
+            height: calc(100vh - 40px);
+            overflow-y: auto;
+            animation: slideInLeft 0.6s ease;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                transform: translateX(-100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 40px;
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo i {
+            font-size: 32px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 40px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--text-secondary);
+            background: transparent;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: rgba(0, 212, 255, 0.1);
+            color: var(--primary);
+            transform: translateX(8px);
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid var(--card-border);
+        }
+
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(0, 212, 255, 0.1);
+            color: var(--primary);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 320px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            grid-column: 1;
+        }
+
+        .header-title {
+            font-size: 28px;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+            font-size: 20px;
+            color: var(--text-secondary);
+            transition: var(--transition);
+        }
+
+        .notification-bell:hover {
+            color: var(--primary);
+            transform: rotate(20deg);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--danger);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Dashboard Grid */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 25px;
+            transition: var(--transition);
+            animation: slideUp 0.6s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--primary);
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.2);
+        }
+
+        .stat-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+
+        .stat-change {
+            font-size: 12px;
+            color: var(--success);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .stat-change.negative {
+            color: var(--danger);
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin-top: 15px;
+        }
+
+        .progress-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+            border: 1px solid var(--card-border);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        /* Sections */
+        .section {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 30px;
+            animation: slideUp 0.6s ease;
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title i {
+            color: var(--primary);
+            font-size: 28px;
+        }
+
+        /* Workout Tracker */
+        .workout-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input {
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(0, 212, 255, 0.05);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--card-border);
+            color: var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(0, 212, 255, 0.1);
+            border-color: var(--primary);
+        }
+
+        /* Workout History */
+        .workout-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            transition: var(--transition);
+        }
+
+        .workout-item:hover {
+            background: rgba(0, 212, 255, 0.05);
+            border-color: var(--primary);
+        }
+
+        .workout-info {
+            flex: 1;
+        }
+
+        .workout-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .workout-details {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .workout-action {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            border: none;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .icon-btn:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* AI Suggestion */
+        .ai-suggestion {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(255, 0, 110, 0.1));
+            border: 1px solid var(--card-border);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            animation: slideUp 0.6s ease;
+        }
+
+        .ai-suggestion-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .ai-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .ai-title {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .ai-description {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* User Profile Form */
+        .profile-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .form-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Animated Chart */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 20px;
+        }
+
+        .chart-bar {
+            position: absolute;
+            bottom: 0;
+            width: 40px;
+            background: linear-gradient(180deg, var(--primary), var(--secondary));
+            border-radius: 8px 8px 0 0;
+            transition: height 0.5s ease;
+            cursor: pointer;
+        }
+
+        .chart-bar:hover {
+            filter: brightness(1.2);
+        }
+
+        .chart-label {
+            position: absolute;
+            bottom: -25px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            width: 100%;
+            text-align: center;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            animation: slideUp 0.3s ease;
+        }
+
+        .modal-header {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 24px;
+            transition: var(--transition);
+        }
+
+        .close-btn:hover {
+            color: var(--primary);
+            transform: rotate(90deg);
+        }
+
+        /* Notification Toast */
+        .notification-toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideInRight 0.3s ease;
+            z-index: 2000;
+            max-width: 400px;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .notification-toast.success {
+            border-color: var(--success);
+        }
+
+        .notification-toast.success i {
+            color: var(--success);
+        }
+
+        .notification-toast.warning {
+            border-color: var(--warning);
+        }
+
+        .notification-toast.warning i {
+            color: var(--warning);
+        }
+
+        .notification-message {
+            font-size: 14px;
+            flex: 1;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .container {
+                flex-direction: column;
+                padding: 15px;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: static;
+                margin-bottom: 20px;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .nav-menu {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .dashboard {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .sidebar {
+                padding: 20px 15px;
+            }
+
+            .header {
+                padding: 15px 20px;
+            }
+
+            .header-title {
+                font-size: 22px;
+            }
+
+            .section {
+                padding: 20px;
+            }
+
+            .section-title {
+                font-size: 18px;
+            }
+
+            .workout-form {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-form {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Hidden State */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Scroll Animation */
+        .scroll-animate {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: slideUp 0.6s ease forwards;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        .empty-state-text {
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fas fa-bolt"></i>
+            FitAI
+        </div>
+
+        <div class="nav-menu">
+            <button class="nav-item active" data-page="dashboard">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </button>
+            <button class="nav-item" data-page="workout">
+                <i class="fas fa-dumbbell"></i>
+                <span>Workouts</span>
+            </button>
+            <button class="nav-item" data-page="suggestions">
+                <i class="fas fa-brain"></i>
+                <span>AI Suggestions</span>
+            </button>
+            <button class="nav-item" data-page="progress">
+                <i class="fas fa-chart-line"></i>
+                <span>Progress</span>
+            </button>
+            <button class="nav-item" data-page="profile">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+            </button>
+        </div>
+
+        <div class="sidebar-footer">
+            <button class="theme-toggle" id="themeToggle">
+                <i class="fas fa-moon"></i>
+                <span>Dark Mode</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-title" id="pageTitle">Dashboard</div>
+            <div class="notification-bell">
+                <i class="fas fa-bell"></i>
+                <div class="notification-badge" id="notificationBadge">3</div>
+            </div>
+        </div>
+
+        <!-- Dashboard Page -->
+        <div id="dashboardPage" class="page">
+            <div class="dashboard">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-fire"></i>
+                    </div>
+                    <div class="stat-label">Calories Burned</div>
+                    <div class="stat-value" id="caloriesStat">0</div>
+                    <div class="stat-change">
+                        <i class="fas fa-arrow-up"></i>
+                        <span id="caloriesChange">0%</span>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-label">
+                            <span>Daily Goal</span>
+                            <span id="caloriesPercent">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="caloriesProgress" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-shoe-prints"></i>
+                    </div>
+                    <div class="stat-label">Steps Today</div>
+                    <div class="stat-value" id="stepsStat">0</div>
+                    <div class="stat-change">
+                        <i class="fas fa-arrow-up"></i>
+                        <span id="stepsChange">0%</span>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-label">
+                            <span>Goal: 10,000</span>
+                            <span id="stepsPercent">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="stepsProgress" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-heartbeat"></i>
+                    </div>
+                    <div class="stat-label">Heart Health</div>
+                    <div class="stat-value" id="heartStat">88</div>
+                    <div class="stat-change">
+                        <i class="fas fa-arrow-up"></i>
+                        <span id="heartChange">5%</span>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-label">
+                            <span>Excellent</span>
+                            <span id="heartPercent">88%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="heartProgress" style="width: 88%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-dumbbell"></i>
+                    </div>
+                    <div class="stat-label">Workouts This Week</div>
+                    <div class="stat-value" id="workoutsStat">0</div>
+                    <div class="stat-change">
+                        <i class="fas fa-arrow-up"></i>
+                        <span id="workoutsChange">0%</span>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-label">
+                            <span>Goal: 5</span>
+                            <span id="workoutsPercent">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="workoutsProgress" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section" style="margin-top: 20px;">
+                <div class="section-title">
+                    <i class="fas fa-star"></i>
+                    Quick AI Insight
+                </div>
+                <div id="quickInsight" class="ai-suggestion">
+                    <div class="ai-suggestion-header">
+                        <div class="ai-icon">
+                            <i class="fas fa-sparkles"></i>
+                        </div>
+                        <div class="ai-title">Personalized Recommendation</div>
+                    </div>
+                    <div class="ai-description">
+                        Start your fitness journey with consistency. Even a 10-minute walk daily can improve your health!
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Workout Page -->
+        <div id="workoutPage" class="page hidden">
+            <div class="section">
+                <div class="section-title">
+                    <i class="fas fa-dumbbell"></i>
+                    Add New Workout
+                </div>
+
+                <div class="workout-form">
+                    <div class="form-group">
+                        <label class="form-label">Exercise Name</label>
+                        <input type="text" id="exerciseName" class="form-input" placeholder="e.g., Bench Press">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Sets</label>
+                        <input type="number" id="exerciseSets" class="form-input" placeholder="3" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Reps</label>
+                        <input type="number" id="exerciseReps" class="form-input" placeholder="10" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Calories Burned</label>
+                        <input type="number" id="exerciseCalories" class="form-input" placeholder="100" min="0">
+                    </div>
+                </div>
+
+                <button class="btn" id="addWorkoutBtn">
+                    <i class="fas fa-plus"></i> Add Workout
+                </button>
+            </div>
+
+            <div class="section" style="margin-top: 20px;">
+                <div class="section-title">
+                    <i class="fas fa-history"></i>
+                    Workout History
+                </div>
+                <div id="workoutHistory">
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <div class="empty-state-text">No workouts yet. Start by adding your first exercise!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Suggestions Page -->
+        <div id="suggestionsPage" class="page hidden">
+            <div class="section">
+                <div class="section-title">
+                    <i class="fas fa-brain"></i>
+                    AI-Powered Fitness Suggestions
+                </div>
+
+                <div id="suggestionsContainer">
+                    <div class="empty-state">
+                        <i class="fas fa-lightbulb"></i>
+                        <div class="empty-state-text">Complete your profile to get personalized suggestions!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Page -->
+        <div id="progressPage" class="page hidden">
+            <div class="section">
+                <div class="section-title">
+                    <i class="fas fa-chart-line"></i>
+                    Progress Tracker
+                </div>
+
+                <h3 style="margin-bottom: 20px; color: var(--primary);">Weekly Workout Summary</h3>
+                <div class="chart-container" id="weeklyChart"></div>
+
+                <h3 style="margin: 30px 0 20px; color: var(--primary);">Monthly Overview</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    <div style="background: rgba(0, 212, 255, 0.1); padding: 15px; border-radius: 10px; border: 1px solid var(--card-border);">
+                        <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;">Total Workouts</div>
+                        <div style="font-size: 28px; font-weight: bold; color: var(--primary);" id="totalWorkouts">0</div>
+                    </div>
+                    <div style="background: rgba(255, 0, 110, 0.1); padding: 15px; border-radius: 10px; border: 1px solid var(--card-border);">
+                        <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;">Total Calories</div>
+                        <div style="font-size: 28px; font-weight: bold; color: var(--secondary);" id="totalCalories">0</div>
+                    </div>
+                    <div style="background: rgba(131, 56, 236, 0.1); padding: 15px; border-radius: 10px; border: 1px solid var(--card-border);">
+                        <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;">Avg per Session</div>
+                        <div style="font-size: 28px; font-weight: bold; color: var(--accent);" id="avgCalories">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Page -->
+        <div id="profilePage" class="page hidden">
+            <div class="section">
+                <div class="section-title">
+                    <i class="fas fa-user"></i>
+                    User Profile
+                </div>
+
+                <div class="profile-form">
+                    <div class="form-section">
+                        <label class="form-label">Age</label>
+                        <input type="number" id="profileAge" class="form-input" placeholder="Enter your age" min="1" max="120">
+                    </div>
+                    <div class="form-section">
+                        <label class="form-label">Weight (kg)</label>
+                        <input type="number" id="profileWeight" class="form-input" placeholder="Enter your weight" min="1">
+                    </div>
+                    <div class="form-section">
+                        <label class="form-label">Height (cm)</label>
+                        <input type="number" id="profileHeight" class="form-input" placeholder="Enter your height" min="1">
+                    </div>
+                    <div class="form-section">
+                        <label class="form-label">Fitness Goal</label>
+                        <select id="profileGoal" class="form-input">
+                            <option value="">Select a goal</option>
+                            <option value="weight_loss">Weight Loss</option>
+                            <option value="muscle_gain">Muscle Gain</option>
+                            <option value="endurance">Endurance</option>
+                            <option value="flexibility">Flexibility</option>
+                            <option value="general_health">General Health</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="btn" id="saveProfileBtn" style="margin-top: 20px;">
+                    <i class="fas fa-save"></i> Save Profile
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize App
+        class FitAIApp {
+            constructor() {
+                this.currentPage = 'dashboard';
+                this.data = {
+                    profile: {
+                        age: null,
+                        weight: null,
+                        height: null,
+                        goal: null
+                    },
+                    workouts: [],
+                    dailyStats: {
+                        calories: 0,
+                        steps: Math.floor(Math.random() * 12000) + 2000,
+                        heart: 88
+                    }
+                };
+
+                this.init();
+            }
+
+            init() {
+                this.loadData();
+                this.setupEventListeners();
+                this.updateDashboard();
+                this.showTheme();
+                this.addMotivationalNotifications();
+            }
+
+            setupEventListeners() {
+                // Navigation
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.addEventListener('click', (e) => this.navigateTo(e.target.closest('.nav-item').dataset.page));
+                });
+
+                // Workout
+                document.getElementById('addWorkoutBtn').addEventListener('click', () => this.addWorkout());
+                document.getElementById('exerciseName').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.addWorkout();
+                });
+
+                // Profile
+                document.getElementById('saveProfileBtn').addEventListener('click', () => this.saveProfile());
+
+                // Theme Toggle
+                document.getElementById('themeToggle').addEventListener('click', () => this.toggleTheme());
+
+                // Notification Bell
+                document.querySelector('.notification-bell').addEventListener('click', () => {
+                    this.showNotification('success', '✨ You\'re on fire today! Keep up the great work!');
+                });
+            }
+
+            navigateTo(page) {
+                // Hide all pages
+                document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+
+                // Show selected page
+                const selectedPage = document.getElementById(page + 'Page');
+                if (selectedPage) {
+                    selectedPage.classList.remove('hidden');
+                    this.currentPage = page;
+
+                    // Update sidebar
+                    document.querySelectorAll('.nav-item').forEach(item => {
+                        item.classList.remove('active');
+                        if (item.dataset.page === page) item.classList.add('active');
+                    });
+
+                    // Update header title
+                    const titles = {
+                        dashboard: 'Dashboard',
+                        workout: 'Workouts',
+                        suggestions: 'AI Suggestions',
+                        progress: 'Progress',
+                        profile: 'Profile'
+                    };
+                    document.getElementById('pageTitle').textContent = titles[page];
+
+                    // Trigger page-specific updates
+                    if (page === 'suggestions') this.generateSuggestions();
+                    if (page === 'progress') this.renderCharts();
+                    if (page === 'workout') this.updateWorkoutHistory();
+                }
+            }
+
+            addWorkout() {
+                const name = document.getElementById('exerciseName').value;
+                const sets = parseInt(document.getElementById('exerciseSets').value) || 0;
+                const reps = parseInt(document.getElementById('exerciseReps').value) || 0;
+                const calories = parseInt(document.getElementById('exerciseCalories').value) || 0;
+
+                if (!name || !sets || !reps) {
+                    this.showNotification('warning', '⚠️ Please fill in all fields');
+                    return;
+                }
+
+                const workout = {
+                    id: Date.now(),
+                    name,
+                    sets,
+                    reps,
+                    calories,
+                    timestamp: new Date()
+                };
+
+                this.data.workouts.push(workout);
+                this.data.dailyStats.calories += calories;
+
+                this.saveData();
+                this.updateWorkoutHistory();
+                this.updateDashboard();
+
+                // Clear form
+                document.getElementById('exerciseName').value = '';
+                document.getElementById('exerciseSets').value = '';
+                document.getElementById('exerciseReps').value = '';
+                document.getElementById('exerciseCalories').value = '';
+
+                this.showNotification('success', `💪 ${name} added! Great work!`);
+            }
+
+            updateWorkoutHistory() {
+                const container = document.getElementById('workoutHistory');
+
+                if (this.data.workouts.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <div class="empty-state-text">No workouts yet. Start by adding your first exercise!</div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = this.data.workouts
+                    .sort((a, b) => b.timestamp - a.timestamp)
+                    .map(workout => `
+                        <div class="workout-item">
+                            <div class="workout-info">
+                                <div class="workout-name">${workout.name}</div>
+                                <div class="workout-details">${workout.sets} sets × ${workout.reps} reps • ${workout.calories} cal</div>
+                            </div>
+                            <div class="workout-action">
+                                <button class="icon-btn" onclick="app.deleteWorkout(${workout.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+            }
+
+            deleteWorkout(id) {
+                const workout = this.data.workouts.find(w => w.id === id);
+                if (workout) {
+                    this.data.dailyStats.calories -= workout.calories;
+                    this.data.workouts = this.data.workouts.filter(w => w.id !== id);
+                    this.saveData();
+                    this.updateWorkoutHistory();
+                    this.updateDashboard();
+                    this.showNotification('success', 'Workout removed');
+                }
+            }
+
+            updateDashboard() {
+                // Calories
+                const calorieGoal = 2500;
+                const caloriesPercent = Math.min((this.data.dailyStats.calories / calorieGoal) * 100, 100);
+                document.getElementById('caloriesStat').textContent = this.data.dailyStats.calories;
+                document.getElementById('caloriesProgress').style.width = caloriesPercent + '%';
+                document.getElementById('caloriesPercent').textContent = Math.round(caloriesPercent) + '%';
+                document.getElementById('caloriesChange').textContent = Math.round(caloriesPercent / 10) + '%';
+
+                // Steps
+                const stepsGoal = 10000;
+                const stepsPercent = Math.min((this.data.dailyStats.steps / stepsGoal) * 100, 100);
+                document.getElementById('stepsStat').textContent = this.data.dailyStats.steps.toLocaleString();
+                document.getElementById('stepsProgress').style.width = stepsPercent + '%';
+                document.getElementById('stepsPercent').textContent = Math.round(stepsPercent) + '%';
+                document.getElementById('stepsChange').textContent = Math.round(stepsPercent / 10) + '%';
+
+                // Workouts
+                const workoutsPercent = Math.min((this.data.workouts.length / 5) * 100, 100);
+                document.getElementById('workoutsStat').textContent = this.data.workouts.length;
+                document.getElementById('workoutsProgress').style.width = workoutsPercent + '%';
+                document.getElementById('workoutsPercent').textContent = Math.round(workoutsPercent) + '%';
+                document.getElementById('workoutsChange').textContent = this.data.workouts.length + ' exercises';
+
+                // Generate quick insight based on profile
+                this.updateQuickInsight();
+            }
+
+            updateQuickInsight() {
+                const suggestions = [
+                    "💡 Keep your water intake high! Aim for at least 8 glasses a day.",
+                    "🌟 Consistency is key! Try to work out at the same time each day.",
+                    "🏃 Add a warm-up to prevent injuries and improve performance.",
+                    "🎯 Set SMART goals: Specific, Measurable, Achievable, Relevant, Time-bound.",
+                    "🍎 Nutrition matters! Eat protein after workouts for better recovery.",
+                    "😴 Sleep is essential! Aim for 7-9 hours for optimal recovery.",
+                    "💪 Don't skip rest days. They're crucial for muscle growth!",
+                    "🔥 Try HIIT workouts for maximum calorie burn in minimal time."
+                ];
+
+                const randomSuggestion = suggestions[Math.floor(Math.random() * suggestions.length)];
+                const goal = this.data.profile.goal || 'general_health';
+
+                let advice = randomSuggestion;
+                if (goal === 'weight_loss') {
+                    advice = "⚖️ For weight loss, focus on a calorie deficit combined with cardio and strength training.";
+                } else if (goal === 'muscle_gain') {
+                    advice = "💪 For muscle gain, prioritize protein intake and progressive overload in your workouts.";
+                } else if (goal === 'endurance') {
+                    advice = "🏃 For better endurance, incorporate long-distance cardio and interval training.";
+                }
+
+                document.getElementById('quickInsight').innerHTML = `
+                    <div class="ai-suggestion-header">
+                        <div class="ai-icon">
+                            <i class="fas fa-sparkles"></i>
+                        </div>
+                        <div class="ai-title">Smart Recommendation</div>
+                    </div>
+                    <div class="ai-description">${advice}</div>
+                `;
+            }
+
+            generateSuggestions() {
+                const container = document.getElementById('suggestionsContainer');
+                const goal = this.data.profile.goal || null;
+
+                if (!goal) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-lightbulb"></i>
+                            <div class="empty-state-text">Complete your profile to get personalized suggestions!</div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const suggestions = {
+                    weight_loss: [
+                        {
+                            title: "Cardio Boost Plan",
+                            description: "Combine 30 minutes of steady cardio with 15 minutes of HIIT for maximum calorie burn."
+                        },
+                        {
+                            title: "Protein-Rich Diet",
+                            description: "Increase protein intake to 1.6g per kg of body weight to maintain muscle during weight loss."
+                        },
+                        {
+                            title: "Track Your Intake",
+                            description: "Maintain a calorie deficit of 300-500 calories daily for sustainable weight loss."
+                        },
+                        {
+                            title: "Circuit Training",
+                            description: "Try circuit training 3-4 times a week to boost metabolism and burn fat faster."
+                        }
+                    ],
+                    muscle_gain: [
+                        {
+                            title: "Progressive Overload",
+                            description: "Increase weight or reps gradually. Aim to add 2.5-5kg or 1-2 reps each week."
+                        },
+                        {
+                            title: "Strength Training Split",
+                            description: "Follow a Push/Pull/Legs split for 4-5 days a week to maximize muscle growth."
+                        },
+                        {
+                            title: "Calorie Surplus",
+                            description: "Eat 300-500 calories above maintenance to fuel muscle growth and recovery."
+                        },
+                        {
+                            title: "Rest & Recovery",
+                            description: "Get 8+ hours of sleep. Muscles grow during rest, not during workouts!"
+                        }
+                    ],
+                    endurance: [
+                        {
+                            title: "Long-Distance Running",
+                            description: "Do one long-distance run per week, gradually increasing distance by 10% each week."
+                        },
+                        {
+                            title: "Interval Training",
+                            description: "Incorporate tempo runs and hill sprints 2 times a week to build aerobic capacity."
+                        },
+                        {
+                            title: "Recovery Runs",
+                            description: "Include 2-3 easy recovery runs per week at a conversational pace."
+                        },
+                        {
+                            title: "Cross-Training",
+                            description: "Add swimming or cycling 1-2 times a week to build endurance without impact."
+                        }
+                    ],
+                    flexibility: [
+                        {
+                            title: "Daily Yoga",
+                            description: "Practice yoga 30 minutes daily, focusing on static stretches and flows."
+                        },
+                        {
+                            title: "Foam Rolling",
+                            description: "Spend 10 minutes on foam rolling before and after workouts for muscle release."
+                        },
+                        {
+                            title: "PNF Stretching",
+                            description: "Try proprioceptive neuromuscular facilitation for deep stretching 2 times a week."
+                        },
+                        {
+                            title: "Mobility Work",
+                            description: "Include 15 minutes of dynamic mobility exercises before each workout."
+                        }
+                    ],
+                    general_health: [
+                        {
+                            title: "Balanced Workout",
+                            description: "Mix cardio, strength, and flexibility training 5 days a week for overall health."
+                        },
+                        {
+                            title: "Hydration Focus",
+                            description: "Drink 2-3 liters of water daily and more during and after workouts."
+                        },
+                        {
+                            title: "Nutrition Balance",
+                            description: "Eat balanced meals with 40% carbs, 30% protein, 30% healthy fats."
+                        },
+                        {
+                            title: "Mental Wellness",
+                            description: "Include meditation and stretching to maintain mental health alongside physical fitness."
+                        }
+                    ]
+                };
+
+                const items = suggestions[goal] || [];
+
+                container.innerHTML = items.map(item => `
+                    <div class="ai-suggestion">
+                        <div class="ai-suggestion-header">
+                            <div class="ai-icon">
+                                <i class="fas fa-lightbulb"></i>
+                            </div>
+                            <div class="ai-title">${item.title}</div>
+                        </div>
+                        <div class="ai-description">${item.description}</div>
+                    </div>
+                `).join('');
+            }
+
+            saveProfile() {
+                const age = parseInt(document.getElementById('profileAge').value);
+                const weight = parseInt(document.getElementById('profileWeight').value);
+                const height = parseInt(document.getElementById('profileHeight').value);
+                const goal = document.getElementById('profileGoal').value;
+
+                if (!age || !weight || !height || !goal) {
+                    this.showNotification('warning', '⚠️ Please fill in all profile fields');
+                    return;
+                }
+
+                this.data.profile = { age, weight, height, goal };
+                this.saveData();
+                this.showNotification('success', '✅ Profile saved successfully!');
+                this.updateDashboard();
+            }
+
+            renderCharts() {
+                // Weekly chart
+                const chartContainer = document.getElementById('weeklyChart');
+                const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+                const workoutCounts = [2, 3, 1, 4, 2, 3, this.data.workouts.length];
+                const maxWorkouts = 5;
+
+                let chartHTML = '';
+                days.forEach((day, index) => {
+                    const height = (workoutCounts[index] / maxWorkouts) * 200;
+                    chartHTML += `
+                        <div class="chart-bar" style="left: ${index * 50}px; height: ${height}px;" title="${day}: ${workoutCounts[index]} workouts">
+                            <div class="chart-label">${day}</div>
+                        </div>
+                    `;
+                });
+
+                chartContainer.innerHTML = chartHTML;
+
+                // Stats
+                const totalWorkouts = this.data.workouts.length;
+                const totalCalories = this.data.dailyStats.calories;
+                const avgCalories = totalWorkouts > 0 ? Math.round(totalCalories / totalWorkouts) : 0;
+
+                document.getElementById('totalWorkouts').textContent = totalWorkouts;
+                document.getElementById('totalCalories').textContent = totalCalories;
+                document.getElementById('avgCalories').textContent = avgCalories;
+            }
+
+            toggleTheme() {
+                const isDark = document.body.classList.contains('light-mode');
+                if (isDark) {
+                    document.body.classList.remove('light-mode');
+                    localStorage.setItem('theme', 'dark');
+                    document.getElementById('themeToggle').innerHTML = '<i class="fas fa-moon"></i><span>Dark Mode</span>';
+                } else {
+                    document.body.classList.add('light-mode');
+                    localStorage.setItem('theme', 'light');
+                    document.getElementById('themeToggle').innerHTML = '<i class="fas fa-sun"></i><span>Light Mode</span>';
+                }
+            }
+
+            showTheme() {
+                const theme = localStorage.getItem('theme') || 'dark';
+                if (theme === 'light') {
+                    document.body.classList.add('light-mode');
+                    document.getElementById('themeToggle').innerHTML = '<i class="fas fa-sun"></i><span>Light Mode</span>';
+                } else {
+                    document.getElementById('themeToggle').innerHTML = '<i class="fas fa-moon"></i><span>Dark Mode</span>';
+                }
+            }
+
+            showNotification(type, message) {
+                const toast = document.createElement('div');
+                toast.className = `notification-toast ${type}`;
+                const icon = type === 'success' ? 'fas fa-check-circle' : type === 'warning' ? 'fas fa-exclamation-circle' : 'fas fa-info-circle';
+                toast.innerHTML = `
+                    <i class="fas ${icon}"></i>
+                    <div class="notification-message">${message}</div>
+                `;
+
+                document.body.appendChild(toast);
+
+                setTimeout(() => {
+                    toast.style.animation = 'slideInRight 0.3s ease reverse';
+                    setTimeout(() => toast.remove(), 300);
+                }, 3000);
+            }
+
+            addMotivationalNotifications() {
+                const messages = [
+                    "💪 Your first step to fitness is starting today!",
+                    "🎯 Every workout brings you closer to your goal.",
+                    "🔥 Believe in yourself. You've got this!",
+                    "⚡ FitAI is here to support your fitness journey!"
+                ];
+
+                const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+                setTimeout(() => this.showNotification('success', randomMessage), 2000);
+            }
+
+            saveData() {
+                localStorage.setItem('fitaiData', JSON.stringify(this.data));
+            }
+
+            loadData() {
+                const saved = localStorage.getItem('fitaiData');
+                if (saved) {
+                    try {
+                        const parsed = JSON.parse(saved);
+                        this.data = {
+                            ...this.data,
+                            profile: parsed.profile || this.data.profile,
+                            workouts: parsed.workouts || [],
+                            dailyStats: parsed.dailyStats || this.data.dailyStats
+                        };
+                    } catch (e) {
+                        console.error('Failed to load data:', e);
+                    }
+                }
+
+                // Restore profile data to form
+                if (this.data.profile.age) {
+                    document.getElementById('profileAge').value = this.data.profile.age;
+                    document.getElementById('profileWeight').value = this.data.profile.weight;
+                    document.getElementById('profileHeight').value = this.data.profile.height;
+                    document.getElementById('profileGoal').value = this.data.profile.goal;
+                }
+            }
+        }
+
+        // Initialize app
+        const app = new FitAIApp();
+    </script>
+</body>
+</html>
